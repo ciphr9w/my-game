@@ -15,6 +15,15 @@
         <div class="eyebrow">A seasonal knowledge game</div>
         <h1>Winter & Spring<br><em>Celebrations</em></h1>
         <p class="hero-copy">Explore traditions, discover surprising facts and celebrate together — from New Year’s Eve to International Women’s Day.</p>
+        <div class="team-picker">
+          <span class="team-picker-label">How many teams?</span>
+          <div class="team-options" id="teamOptions">
+            <button type="button" class="team-opt active" data-teams="1">1</button>
+            <button type="button" class="team-opt" data-teams="2">2</button>
+            <button type="button" class="team-opt" data-teams="3">3</button>
+            <button type="button" class="team-opt" data-teams="4">4</button>
+          </div>
+        </div>
         <div class="hero-actions"><button class="primary-btn" id="startButton">Start the game <span>↗</span></button><button class="text-btn" id="rulesButton">How to play</button></div>
         <div class="hero-note"><span class="spark">✦</span> 6 topics <b>·</b> 30 questions <b>·</b> up to 500 points</div>
       </div>
@@ -26,7 +35,10 @@
     <section class="screen hidden" id="gameScreen">
       <header class="game-header">
         <div><div class="brand"><span class="brand-mark">✳</span> CULTURE QUEST</div><h2>The celebration board</h2></div>
-        <div class="header-actions"><div class="score-pill">TOTAL SCORE <strong id="totalScore">0</strong></div><button class="quiet-btn" id="finishButton">Finish game ↗</button></div>
+        <div class="header-actions">
+          <div class="scores-row" id="scoresRow"></div>
+          <button class="quiet-btn" id="finishButton">Finish game ↗</button>
+        </div>
       </header>
       <p class="board-intro">Choose a topic and a point value. The higher the score, the bigger the challenge.</p>
       <div class="board-wrap"><div class="board" id="gameBoard"></div></div>
@@ -35,7 +47,13 @@
 
     <section class="screen hidden" id="resultScreen">
       <div class="result-top"><div class="brand"><span class="brand-mark">✳</span> CULTURE QUEST</div><span class="class-tag">GAME COMPLETE</span></div>
-      <div class="result-content"><div class="eyebrow">That’s a wrap!</div><h1>Well<br><em>celebrated.</em></h1><p class="hero-copy">You explored six traditions and put your cultural knowledge to the test.</p><div class="final-score"><span>YOUR FINAL SCORE</span><strong id="finalScore">0</strong><small>POINTS</small></div><button class="primary-btn" id="restartButton">Play again <span>↻</span></button></div>
+      <div class="result-content">
+        <div class="eyebrow">That’s a wrap!</div>
+        <h1>Well<br><em>celebrated.</em></h1>
+        <p class="hero-copy">You explored six traditions and put your cultural knowledge to the test.</p>
+        <div class="final-scores" id="finalScores"></div>
+        <button class="primary-btn" id="restartButton">Play again <span>↻</span></button>
+      </div>
     </section>
   </main>
 
@@ -45,13 +63,19 @@
       <div class="question-points" id="questionPoints">100 POINTS</div>
       <h2 id="questionText"></h2>
       <div class="answer-box hidden" id="answerBox"><span>MODEL ANSWER</span><p id="answerText"></p></div>
-      <div class="modal-actions"><button class="secondary-btn" id="showAnswerButton">Reveal the answer</button><div class="mark-actions hidden" id="markActions"><button class="wrong-btn" id="wrongButton">Not quite</button><button class="correct-btn" id="correctButton">Correct + points</button></div></div>
-      <p class="teacher-note">The teacher decides whether the answer is correct.</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="showAnswerButton">Reveal the answer</button>
+        <div class="mark-actions hidden" id="markActions">
+          <button class="wrong-btn" id="wrongButton">Not quite</button>
+          <div class="team-award" id="teamAward"></div>
+        </div>
+      </div>
+      <p class="teacher-note">The teacher decides whether the answer is correct and which team scores.</p>
     </div>
   </div>
 
   <div class="modal hidden" id="rulesModal" role="dialog" aria-modal="true">
-    <div class="modal-card rules-card"><div class="modal-top"><span>GAME RULES</span><button class="close-btn" id="closeRules">×</button></div><h2>How to play</h2><ol><li>Choose any topic and an available point tile.</li><li>Read the question aloud and let the team discuss it.</li><li>Reveal the model answer and check the response.</li><li>A correct answer earns the tile’s points. Each tile can be used once.</li><li>Finish the game to see the final score.</li></ol><button class="primary-btn" id="gotItButton">Got it <span>↗</span></button></div>
+    <div class="modal-card rules-card"><div class="modal-top"><span>GAME RULES</span><button class="close-btn" id="closeRules">×</button></div><h2>How to play</h2><ol><li>Choose how many teams will play, then start the game.</li><li>Choose any topic and an available point tile.</li><li>Read the question aloud and let the team discuss it.</li><li>Reveal the model answer and check the response.</li><li>Award the tile’s points to the team that answered correctly. Each tile can be used once.</li><li>Finish the game to see the final scores.</li></ol><button class="primary-btn" id="gotItButton">Got it <span>↗</span></button></div>
   </div>
   <script src="script.js"></script>
 </body>

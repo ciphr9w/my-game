@@ -43,9 +43,47 @@ const topics = [
   ]}
 ];
 const values=[100,200,300,400,500];
-let used=new Set(), score=0, active=null;
+let used=new Set(), scores=[], teamCount=1, active=null;
 const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden')}
+
+function teamLabel(i){return teamCount===1?'Score':`Team ${i+1}`}
+
+function renderScores(){
+  const row=$('scoresRow');
+  row.innerHTML='';
+  scores.forEach((s,i)=>{
+    const pill=document.createElement('div');
+    pill.className='score-pill';
+    pill.innerHTML=`${teamLabel(i)} <strong>${s}</strong>`;
+    row.appendChild(pill);
+  });
+}
+
+function renderTeamAward(){
+  const box=$('teamAward');
+  box.innerHTML='';
+  if(teamCount===1){
+    const btn=document.createElement('button');
+    btn.className='correct-btn';
+    btn.textContent='Correct + points';
+    btn.onclick=()=>mark(true,0);
+    box.appendChild(btn);
+    return;
+  }
+  const label=document.createElement('span');
+  label.className='award-label';
+  label.textContent='Award points to:';
+  box.appendChild(label);
+  scores.forEach((_,i)=>{
+    const btn=document.createElement('button');
+    btn.className='correct-btn team-score-btn';
+    btn.textContent=`Team ${i+1}`;
+    btn.onclick=()=>mark(true,i);
+    box.appendChild(btn);
+  });
+}
+
 function renderBoard(){
   const board=$('gameBoard');board.innerHTML='';
   const corner=document.createElement('div');corner.className='board-corner';corner.textContent='TOPIC';board.appendChild(corner);
@@ -59,24 +97,68 @@ function renderBoard(){
       btn.addEventListener('click',()=>openQuestion(ti,qi,key));board.appendChild(btn);
     });
   });
-  $('totalScore').textContent=score;
+  renderScores();
 }
+
 function openQuestion(ti,qi,key){
   active={ti,qi,key};const q=topics[ti].questions[qi];
   $('questionCategory').textContent=topics[ti].name.toUpperCase();$('questionPoints').textContent=`${values[qi]} POINTS`;
   $('questionText').textContent=q[0];$('answerText').textContent=q[1];
   $('answerBox').classList.add('hidden');$('showAnswerButton').classList.remove('hidden');$('markActions').classList.add('hidden');
+  renderTeamAward();
   $('questionModal').classList.remove('hidden');
 }
 function closeQuestion(){ $('questionModal').classList.add('hidden'); active=null; }
-$('startButton').onclick=()=>{show('gameScreen');renderBoard()};
+
+// team picker
+document.querySelectorAll('.team-opt').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.team-opt').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    teamCount=Number(btn.dataset.teams);
+  });
+});
+
+$('startButton').onclick=()=>{
+  scores=Array(teamCount).fill(0);
+  used.clear();
+  show('gameScreen');
+  renderBoard();
+};
 $('rulesButton').onclick=()=>$('rulesModal').classList.remove('hidden');
 $('closeRules').onclick=()=>$('rulesModal').classList.add('hidden');
 $('gotItButton').onclick=()=>$('rulesModal').classList.add('hidden');
 $('closeModal').onclick=closeQuestion;
 $('showAnswerButton').onclick=()=>{$('answerBox').classList.remove('hidden');$('showAnswerButton').classList.add('hidden');$('markActions').classList.remove('hidden')};
-function mark(correct){if(!active)return;used.add(active.key);if(correct)score+=values[active.qi];closeQuestion();renderBoard()}
-$('correctButton').onclick=()=>mark(true);$('wrongButton').onclick=()=>mark(false);
-$('finishButton').onclick=()=>{closeQuestion();$('finalScore').textContent=score;show('resultScreen')};
-$('restartButton').onclick=()=>{used.clear();score=0;show('gameScreen');renderBoard()};
+
+function mark(correct,teamIndex){
+  if(!active)return;
+  used.add(active.key);
+  if(correct) scores[teamIndex]+=values[active.qi];
+  closeQuestion();
+  renderBoard();
+}
+$('wrongButton').onclick=()=>mark(false,0);
+
+$('finishButton').onclick=()=>{
+  closeQuestion();
+  const box=$('finalScores');
+  box.innerHTML='';
+  if(teamCount===1){
+    box.innerHTML=`<div class="final-score"><span>YOUR FINAL SCORE</span><strong>${scores[0]}</strong><small>POINTS</small></div>`;
+  } else {
+    const wrap=document.createElement('div');
+    wrap.className='final-scores-grid';
+    scores.forEach((s,i)=>{
+      const card=document.createElement('div');
+      card.className='final-score team-final';
+      card.innerHTML=`<span>${teamLabel(i)}</span><strong>${s}</strong><small>POINTS</small>`;
+      wrap.appendChild(card);
+    });
+    box.appendChild(wrap);
+  }
+  show('resultScreen');
+};
+
+$('restartButton').onclick=()=>{used.clear();scores=[];show('startScreen')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuestion();$('rulesModal').classList.add('hidden')}});
